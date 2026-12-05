@@ -1,0 +1,8 @@
+{"id": "EVAL-01", "question": "suspeita de sepse com hipotensão e lactato alto", "expected_source_id": "PROT-SEPSE-01"}
+{"id": "EVAL-02", "question": "dor torácica aguda com supra de ST no eletrocardiograma", "expected_source_id": "PROT-DOR-TORACICA-02"}
+{"id": "EVAL-03", "question": "suspeita de tromboembolismo pulmonar e D-dímero", "expected_source_id": "PROT-TEV-03"}
+{"id": "EVAL-04", "question": "pneumonia comunitária CURB-65 indicação de internação", "expected_source_id": "PROT-PNEUMONIA-04"}
+{"id": "EVAL-05", "question": "déficit neurológico súbito e código AVC", "expected_source_id": "PROT-AVC-05"}
+{"id": "EVAL-06", "question": "reavaliar antibiótico em 48 horas descalonamento", "expected_source_id": "PROT-ANTIBIOTICO-06"}
+{"id": "EVAL-07", "question": "paciente com febre e confusão mental, quais exames priorizar", "expected_source_id": "PROT-SEPSE-01"}
+{"id": "EVAL-08", "question": "escore de Wells para trombose venosa profunda", "expected_source_id": "PROT-TEV-03"}

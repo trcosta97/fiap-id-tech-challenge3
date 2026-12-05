@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medassist"
+version = "0.1.0"
+description = "Assistente médico com LLM fine-tunada, LangChain e fluxos LangGraph (FIAP Tech Challenge Fase 3)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "FIAP 8IADT - Grupo Fase 3" }]
+dependencies = [
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+assistant = [
+    "langchain>=0.3.0",
+    "langchain-core>=0.3.0",
+    "langgraph>=0.2.0",
+]
+train = [
+    "transformers>=4.44.0",
+    "peft>=0.12.0",
+    "trl>=0.9.0",
+    "datasets>=2.20.0",
+    "accelerate>=0.33.0",
+    "torch>=2.3.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+medassist = "medassist.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]

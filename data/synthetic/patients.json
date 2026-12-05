@@ -1,0 +1,29 @@
+[
+  {
+    "id": "P0001",
+    "name": "[Paciente]",
+    "age": 72,
+    "sex": "feminino",
+    "summary": "Idosa com febre há 2 dias, hipotensão e confusão mental; histórico de hipertensão e diabetes.",
+    "conditions": ["hipertensão arterial", "diabetes mellitus tipo 2", "suspeita de infecção do trato urinário"],
+    "allergies": ["penicilina"],
+    "exams": [
+      {"name": "Lactato", "status": "pendente", "collected_at": "08:10", "critical": true},
+      {"name": "Hemoculturas", "status": "pendente", "collected_at": "08:15"},
+      {"name": "Ultrassonografia de vias urinárias", "status": "concluido", "result": "sem obstrução"}
+    ]
+  },
+  {
+    "id": "P0002",
+    "name": "[Paciente]",
+    "age": 58,
+    "sex": "masculino",
+    "summary": "Dor torácica típica iniciada há 40 minutos, sudorese e antecedente de tabagismo.",
+    "conditions": ["tabagismo", "dislipidemia"],
+    "allergies": [],
+    "exams": [
+      {"name": "Eletrocardiograma", "status": "pendente", "collected_at": "09:05", "critical": true},
+      {"name": "Troponina seriada", "status": "pendente", "collected_at": "09:10"}
+    ]
+  }
+]

@@ -92,28 +92,44 @@ class HuggingFaceLLM(BaseLLM):
     name = "huggingface"
 
     def __init__(self, model_name_or_path: str, adapter_path: str | None = None) -> None:
-        from transformers import pipeline
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
 
-        kwargs: dict[str, object] = {"model": model_name_or_path, "task": "text-generation"}
+        self._torch = torch
+        self._tokenizer = AutoTokenizer.from_pretrained(model_name_or_path)
+        dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+        model = AutoModelForCausalLM.from_pretrained(model_name_or_path, torch_dtype=dtype)
         if adapter_path:
             from peft import PeftModel
-            from transformers import AutoModelForCausalLM, AutoTokenizer
 
-            tokenizer = AutoTokenizer.from_pretrained(model_name_or_path)
-            base = AutoModelForCausalLM.from_pretrained(model_name_or_path)
-            model = PeftModel.from_pretrained(base, adapter_path)
-            self._client = pipeline("text-generation", model=model, tokenizer=tokenizer)
-        else:
-            self._client = pipeline(**kwargs)  # type: ignore[arg-type]
-        self.name = f"hf:{model_name_or_path}"
+            model = PeftModel.from_pretrained(model, adapter_path)
+        self._device = "cuda" if torch.cuda.is_available() else "cpu"
+        model.to(self._device)
+        model.eval()
+        self._model = model
+        suffix = f"+lora:{adapter_path}" if adapter_path else ""
+        self.name = f"hf:{model_name_or_path}{suffix}"
 
     def complete(self, *, system: str, user: str, context: str) -> str:
-        prompt = (
-            f"<|system|>\n{system}\n<|user|>\nProtocolos:\n{context}\n\nPergunta: {user}\n"
-            "<|assistant|>\n"
-        )
-        output = self._client(prompt, max_new_tokens=512, do_sample=False)[0]["generated_text"]
-        return str(output)[len(prompt) :].strip()
+        messages = [
+            {"role": "system", "content": system},
+            {"role": "user", "content": f"Protocolos:\n{context}\n\nPergunta: {user}"},
+        ]
+        inputs = self._tokenizer.apply_chat_template(
+            messages,
+            add_generation_prompt=True,
+            return_tensors="pt",
+            return_dict=True,
+        ).to(self._device)
+        with self._torch.no_grad():
+            output = self._model.generate(
+                **inputs,
+                max_new_tokens=512,
+                do_sample=False,
+                pad_token_id=self._tokenizer.eos_token_id,
+            )
+        generated = output[0][inputs["input_ids"].shape[-1] :]
+        return self._tokenizer.decode(generated, skip_special_tokens=True).strip()
 
 
 def get_llm(settings: Settings) -> BaseLLM:
@@ -122,7 +138,8 @@ def get_llm(settings: Settings) -> BaseLLM:
         if provider == "ollama":
             return OllamaLLM(settings.ollama_base_url, settings.ollama_model)
         if provider == "huggingface":
-            return HuggingFaceLLM(settings.llm_model)
+            adapter = str(settings.llm_adapter_path) if settings.llm_adapter_path else None
+            return HuggingFaceLLM(settings.llm_model, adapter_path=adapter)
     except ImportError as exc:  # fallback seguro para a demo
         logger.warning(
             "Provider %s indisponível (%s); usando StubLLM.",

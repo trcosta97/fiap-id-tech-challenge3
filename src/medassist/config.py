@@ -34,6 +34,14 @@ def _env_path(name: str, default: Path) -> Path:
     return path if path.is_absolute() else ROOT_DIR / path
 
 
+def _env_opt_path(name: str) -> Path | None:
+    value = os.getenv(name)
+    if not value:
+        return None
+    path = Path(value)
+    return path if path.is_absolute() else ROOT_DIR / path
+
+
 @dataclass(frozen=True)
 class Settings:
     """Configurações imutáveis usadas por todos os módulos."""
@@ -46,6 +54,7 @@ class Settings:
     audit_log_path: Path
     llm_provider: str
     llm_model: str
+    llm_adapter_path: Path | None
     top_k: int
     min_retrieval_score: float
     require_human_approval: bool
@@ -68,6 +77,7 @@ def get_settings() -> Settings:
         audit_log_path=_env_path("AUDIT_LOG_PATH", ROOT_DIR / "logs" / "audit.jsonl"),
         llm_provider=os.getenv("LLM_PROVIDER", "stub").strip().lower(),
         llm_model=os.getenv("LLM_MODEL", "meta-llama/Llama-3.2-1B-Instruct"),
+        llm_adapter_path=_env_opt_path("LLM_ADAPTER_PATH"),
         top_k=int(os.getenv("TOP_K", "4")),
         min_retrieval_score=float(os.getenv("MIN_RETRIEVAL_SCORE", "0.05")),
         require_human_approval=_env_bool("REQUIRE_HUMAN_APPROVAL", True),

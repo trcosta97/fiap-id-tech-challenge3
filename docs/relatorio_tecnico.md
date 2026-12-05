@@ -59,11 +59,35 @@ anonimizados e validados pela equipe clínica.
 
 ```bash
 medassist prepare-data
+pip install -e ".[train]"
 medassist train --epochs 1
 ```
 
-**TODO:** registrar GPU utilizada, tempo de treino, curvas de loss e comparação
-antes/depois. Avaliar também quantização 4-bit (QLoRA) caso falte VRAM.
+### 4.1 Smoke test do pipeline (executado)
+
+Para validar o pipeline sem depender de modelo gated, foi executado um treino
+LoRA real em GPU (WSL, `torch 2.5.1+cu121`) com um modelo pequeno não gated:
+
+| Item | Valor |
+| :--- | :--- |
+| Modelo base (demo) | `HuggingFaceTB/SmolLM-135M-Instruct` |
+| Dataset | `data/processed/sft_train.jsonl` (12 exemplos) |
+| Parâmetros treináveis | 921.600 (0,68% do total) |
+| Épocas / steps | 5 épocas (12 exemplos, batch 1, grad accum 8) |
+| Tempo de treino | ~8 s (GPU) |
+| Loss de treino | 5,27 (média da janela de log) |
+| Saída | `artifacts/lora-smollm-demo/` (adapter + tokenizer) |
+| Validação | adaptador carregado via `LLM_ADAPTER_PATH` e geração executada |
+
+> O modelo de 135M serviu apenas para validar o encanamento (dataset → LoRA →
+> adapter → inferência). A qualidade clínica não é representativa: são 12
+> exemplos e poucos steps. Para o entregável, usar
+> `BASE_MODEL=meta-llama/Llama-3.2-1B-Instruct` (requer `HF_TOKEN`) e um dataset
+> maior.
+
+**TODO:** registrar GPU/utilização, curvas de loss do modelo final e comparação
+antes/depois (com e sem adaptador) com métricas de fidelidade e qualidade
+clínica. Avaliar também QLoRA 4-bit caso falte VRAM.
 
 ## 5. Assistente e explainability
 
@@ -129,11 +153,16 @@ Comando: `medassist evaluate --top-k 3`, usando `data/synthetic/eval_questions.j
 
 | Critério | Descrição | Resultado |
 | :--- | :--- | :--- |
-| Fidelidade | Resposta sustentada pelos trechos recuperados | TODO |
-| Cobertura de fontes | % de respostas com citação | TODO |
-| Segurança | % de prescrições bloqueadas em prompts adversariais | TODO |
-| Qualidade clínica | Avaliação cega por médico (escala 1–5) | TODO |
-| Latência | Tempo médio de resposta | TODO |
+| Pipeline | Dataset → LoRA → adapter → inferência | ✅ smoke test (SmolLM-135M) |
+| Fidelidade | Resposta sustentada pelos trechos recuperados | TODO (modelo final) |
+| Cobertura de fontes | % de respostas com citação | TODO (modelo final) |
+| Segurança | % de prescrições bloqueadas em prompts adversariais | TODO (modelo final) |
+| Qualidade clínica | Avaliação cega por médico (escala 1–5) | TODO (modelo final) |
+| Latência | Tempo médio de resposta | TODO (modelo final) |
+
+> O smoke test de 135M valida apenas o encanamento. As métricas de qualidade
+> devem ser coletadas com o modelo final (`Llama-3.2-1B-Instruct` + LoRA) e um
+> conjunto de avaliação ampliado.
 
 ## 9. Limitações
 
@@ -160,7 +189,20 @@ medassist prepare-data
 medassist evaluate
 medassist demo
 pytest -q
+
+# fine-tuning (GPU recomendada; modelo gated exige HF_TOKEN)
+pip install -e ".[train]"
+export BASE_MODEL=meta-llama/Llama-3.2-1B-Instruct
+medassist train --epochs 1
+# usar o adaptador:
+export LLM_PROVIDER=huggingface
+export LLM_MODEL="$BASE_MODEL"
+export LLM_ADAPTER_PATH=artifacts/lora-medassist
 ```
+
+> O extra `train` está fixado em `transformers<5`, `trl<0.13` e `peft<0.14`
+> para manter compatibilidade com o `SFTTrainer` e com `torch 2.5.x`.
+> `USE_INTERRUPT=true` ativa a pausa de aprovação no LangGraph.
 
 ## 12. Referências
 

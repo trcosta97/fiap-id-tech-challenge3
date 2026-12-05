@@ -185,6 +185,7 @@ Para usar o modelo treinado:
 # .env
 LLM_PROVIDER=huggingface
 LLM_MODEL=meta-llama/Llama-3.2-1B-Instruct
+LLM_ADAPTER_PATH=artifacts/lora-medassist
 ```
 
 Para um modelo local via Ollama:

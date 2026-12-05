@@ -21,12 +21,12 @@ assistant = [
     "langgraph>=0.2.0",
 ]
 train = [
-    "transformers>=4.44.0",
-    "peft>=0.12.0",
-    "trl>=0.9.0",
-    "datasets>=2.20.0",
-    "accelerate>=0.33.0",
-    "torch>=2.3.0",
+    "transformers>=4.44,<5.0",
+    "peft>=0.12,<0.14",
+    "trl>=0.9,<0.13",
+    "datasets>=2.20,<6.0",
+    "accelerate>=0.33",
+    "torch>=2.3",
 ]
 dev = [
     "pytest>=8.0.0",

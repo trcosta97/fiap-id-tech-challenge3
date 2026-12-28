@@ -28,6 +28,11 @@ local (Ollama) ou um adaptador LoRA treinado.
 
 ---
 
+## Vídeo Apresentação
+https://youtu.be/Usoos9WsGkY
+
+---
+
 ## Arquitetura
 
 ```mermaid
